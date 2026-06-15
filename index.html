@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Tienda en React | Evaluación</title>
+    <!-- Fuente opcional para mejor look -->
+    <link href="https://www.tiendacopec.cl/cdn/shop/files/01_3f39436e-21e1-4a34-bdf9-16657101b87c.jpg?v=1772496802&width=1200">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(145deg, #e9ecef 0%, #dee2e6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .app-wrapper {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: 0.2s;
+        }
+        .app-container {
+            padding: 2rem 1.8rem;
+        }
+        .quantity-box {
+            background: #f8f9fa;
+            border-radius: 3rem;
+            padding: 0.8rem 1.5rem;
+            margin: 1.8rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .quantity-box label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2c3e2f;
+        }
+        .quantity-box input {
+            flex: 1;
+            min-width: 130px;
+            padding: 0.7rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 2rem;
+            text-align: center;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
+        .quantity-box input:focus {
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255,152,0,0.2);
+        }
+        /* estilos para tarjeta */
+        .product-card {
+            border: 1px solid #e9ecef;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            background: #ffffff;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.2s;
+        }
+        .product-image {
+            width: 100%;
+            max-width: 240px;
+            border-radius: 1.5rem;
+            margin-bottom: 1rem;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .product-title {
+            font-size: 1.8rem;
+            margin: 0.5rem 0;
+            color: #212529;
+        }
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff9800;
+            margin: 0.3rem 0;
+        }
+        .product-quantity {
+            margin: 0.8rem 0;
+            font-size: 1rem;
+        }
+        .total-badge {
+            margin-top: 1.2rem;
+            padding: 0.8rem;
+            background: #ff9800;
+            border-radius: 3rem;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        .header-tienda {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .header-tienda h1 {
+            color: #ff9800;
+            font-size: 2.2rem;
+            margin-bottom: 0.25rem;
+        }
+        .header-tienda p {
+            font-size: 1.2rem;
+            color: #555;
+            font-style: italic;
+        }
+        hr {
+            margin: 1rem 0;
+            border: 1px solid #f0f0f0;
+        }
+    </style>
+    <!-- Cargar React, ReactDOM y Babel desde CDN (sin npm) -->
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+    // --------------------- COMPONENTE HEADER ---------------------
+    function Header({ nombreTienda, eslogan }) {
+        return (
+            <div className="header-tienda">
+                <h1>{nombreTienda}</h1>
+                <p>{eslogan}</p>
+            </div>
+        );
+    }
+
+    // --------------------- COMPONENTE TARJETA PRODUCTO ---------------------
+    function ProductCard({ cantidad }) {
+        // Datos fijos del producto (puedes cambiarlos)
+        const nombreProducto = "Mochila EcoViajera";
+        const precio = 40000;   // $40.000
+        // Imagen desde LoremFlick (imagen libre de mochila)
+        const imagenUrl = "https://www.tiendacopec.cl/cdn/shop/files/01_3f39436e-21e1-4a34-bdf9-16657101b87c.jpg?v=1772496802&width=1200";  // foto estilo mochila
+
+        const total = precio * (cantidad || 0);
+
+        return (
+            <div className="product-card">
+                <img className="product-image" src={imagenUrl} alt={nombreProducto} />
+                <h2 className="product-title">{nombreProducto}</h2>
+                <p className="product-price">Precio: ${precio.toLocaleString()}</p>
+                <p className="product-quantity">Cantidad: <strong>{cantidad}</strong></p>
+                <div className="total-badge">
+                    Total a pagar: ${total.toLocaleString()}
+                </div>
+            </div>
+        );
+    }
+
+    // --------------------- COMPONENTE PRINCIPAL APP ---------------------
+    function App() {
+        // Estado para la cantidad (useState)
+        const [cantidad, setCantidad] = React.useState(1);
+
+        const handleChange = (e) => {
+            let val = parseInt(e.target.value, 10);
+            if (isNaN(val)) val = 0;
+            if (val < 0) val = 0;
+            setCantidad(val);
+        };
+
+        return (
+            <div className="app-wrapper">
+                <div className="app-container">
+                    <Header nombreTienda="Tienda Estrella" eslogan="¡Los mejores precios!" />
+                    
+                    <div className="quantity-box">
+                        <label htmlFor="cantInput">Cantidad:</label>
+                        <input
+                            type="number"
+                            id="cantInput"
+                            min="0"
+                            value={cantidad}
+                            onChange={handleChange}
+                        />
+                    </div>
+
+                    <ProductCard cantidad={cantidad} />
+                </div>
+            </div>
+        );
+    }
+
+    // Renderizar la app en el div root
+    const rootElement = document.getElementById("root");
+    const root = ReactDOM.createRoot(rootElement);
+    root.render(<App />);
+</script>
+</body>
+</html>
